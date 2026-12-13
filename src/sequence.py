@@ -19,7 +19,7 @@ def save_img(x, y, depth, cam_img, H, W, save_img_name):
     ax.set_xlim(0, W)
     ax.set_ylim(H, 0)
     print(ax.get_xlim(), ax.get_ylim(), fig.get_size_inches())
-    fig.savefig(save_img_name, bbox_inches="tight", pad_inches=0, dpi=150)
+    fig.savefig(f"../output/{save_img_name}", bbox_inches="tight", pad_inches=0, dpi=150)
 
 def lidar_to_camera(nusc, camera_token, lidar_path, save_img_name):
     H, W, cam_img = img_dims(nusc, camera_token)
