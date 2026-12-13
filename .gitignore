@@ -10,6 +10,7 @@ __pycache__/
 data/
 
 .github/
+.vscode/
 
 # Distribution / packaging
 .Python
