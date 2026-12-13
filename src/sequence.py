@@ -1,6 +1,6 @@
 from nuscenes.utils.data_classes import LidarPointCloud
 import matplotlib.pyplot as plt
-from transformations import P
+from transformations import LIDAR_RIGID_BODY, CAMERA_RIGID_BODY_INV, CAMERA_K
 from PIL import Image
 import numpy as np
 
@@ -19,16 +19,16 @@ def save_img(x, y, depth, cam_img, H, W, save_img_name):
     ax.set_xlim(0, W)
     ax.set_ylim(H, 0)
     print(ax.get_xlim(), ax.get_ylim(), fig.get_size_inches())
-    fig.savefig("../output/sample", bbox_inches="tight", pad_inches=0, dpi=150)
+    fig.savefig(save_img_name, bbox_inches="tight", pad_inches=0, dpi=150)
 
 def lidar_to_camera(nusc, camera_token, lidar_path, save_img_name):
     H, W, cam_img = img_dims(nusc, camera_token)
 
-    pc = LidarPointCloud.FROM_FILE(lidar_path)
+    pc = LidarPointCloud.from_file(lidar_path)
     pts_lidar_cs = pc.points
     pts_lidar_cs[3] = 1.0
 
-    pts_sensor_cs = P @ pts_lidar_cs
+    pts_sensor_cs = CAMERA_K @ CAMERA_RIGID_BODY_INV @ LIDAR_RIGID_BODY @ pts_lidar_cs
 
     # apply mask to remove points that are behind the camera
     pts_sensor_cs = pts_sensor_cs[:, pts_sensor_cs[2] > 1.0]

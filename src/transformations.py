@@ -25,10 +25,7 @@ camera_rigid_body = np.concatenate((camera_R, camera_T), axis=1)
 camera_rigid_body = np.append(camera_rigid_body, [[0, 0, 0, 1]], axis=0)
 camera_rigid_body_inv = np.linalg.inv(camera_rigid_body)
 
-CAMERA_RIGID_BODY_INV = camera_rigid_body 
+CAMERA_RIGID_BODY_INV = np.delete(camera_rigid_body_inv, 3, 0)
 
 # front camera calibration matrix  (camera c.s. -> sensor/pixel c.s.)
-CAMERA_K = camera["camera_intrinsic"]
-
-# combine all transformations into one
-P = CAMERA_K @ CAMERA_RIGID_BODY_INV @ LIDAR_RIGID_BODY
+CAMERA_K = np.array(camera["camera_intrinsic"])
