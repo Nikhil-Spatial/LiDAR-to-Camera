@@ -13,7 +13,6 @@ my_sample = nusc.get('sample', first_sample_token)
 
 # lidar info
 lidar_token = my_sample["data"]["LIDAR_TOP"]
-lidar_sensor_data = nusc.get("sample_data", lidar_token)
 lidar = nusc.calibrated_sensor[5]
 
 lidar_T = np.array(lidar["translation"]).reshape(3, 1)
@@ -48,17 +47,21 @@ pts_ego_cs = lidar_rigid_body @ pts_lidar_cs
 pts_cam_cs = np.delete(camera_rigid_body @ pts_ego_cs, 3, axis=0)
 
 # apply a mask to remove all points behind the camera
-depth = pts_cam_cs[2]
-front_mask = depth > 1.0
+# depth = pts_cam_cs[2]
+# front_mask = depth > 1.0
 
-pts_cam_cs = pts_cam_cs[:, front_mask]
-depth = depth[front_mask]
+# pts_cam_cs = pts_cam_cs[:, front_mask]
+# depth = depth[front_mask]
 
-pts_img_plane_cs = camera_K @ pts_cam_cs
+pts_sensor_cs = camera_K @ pts_cam_cs
 
+pts_sensor_cs = pts_sensor_cs[:, pts_sensor_cs[2] > 1.0]
+
+print(pts_sensor_cs.shape)
 # apply a mask to remove all points outside of the image frame
-x = pts_img_plane_cs[0] / pts_img_plane_cs[2]
-y = pts_img_plane_cs[1] / pts_img_plane_cs[2]
+x = pts_sensor_cs[0] / pts_sensor_cs[2]
+y = pts_sensor_cs[1] / pts_sensor_cs[2]
+depth = pts_sensor_cs[2]
 
 inside_mask = (x >= 0) & (x < W) & (y >= 0) & (y < H)
 
@@ -69,7 +72,10 @@ import matplotlib.pyplot as plt
 from PIL import Image
 
 fig, ax = plt.subplots(1, 1, figsize=(16, 9))
-im = ax.imshow(cam_img)
+ax.imshow(cam_img, aspect="auto")
 ax.scatter(x, y, c=depth, s=2, cmap='jet_r')   # red = near, blue = far
 ax.axis('off')
+ax.set_xlim(0, W)
+ax.set_ylim(H, 0)
+print(ax.get_xlim(), ax.get_ylim(), fig.get_size_inches())
 fig.savefig("../output/sample", bbox_inches="tight", pad_inches=0, dpi=150)

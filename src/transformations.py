@@ -1,4 +1,3 @@
-from nuscenes.utils.data_classes import LidarPointCloud
 from nuscenes.nuscenes import NuScenes
 from pyquaternion import Quaternion
 import numpy as np
